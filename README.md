@@ -1,10 +1,10 @@
 # 📦 Product Management Application
 
-A modern, responsive **Product Management** web application built with **React.js**, **Vite**, and **Tailwind CSS**, featuring a high-contrast **Midnight Black (`#050606`)**, **Frost White (`#F5F3EF`)**, and **Neon Lime Green (`#C8FF00`)** UI.
+A modern, responsive **Product Management** web application built with **React.js**, **Vite**, and **Tailwind CSS**, featuring a clean glassmorphic SaaS dashboard with a soft lavender-to-peach gradient backdrop and crisp white cards.
 
-![React](https://img.shields.io/badge/React-19-050606?style=for-the-badge&logo=react&logoColor=C8FF00)
-![Vite](https://img.shields.io/badge/Vite-8-050606?style=for-the-badge&logo=vite&logoColor=C8FF00)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-050606?style=for-the-badge&logo=tailwindcss&logoColor=C8FF00)
+![React](https://img.shields.io/badge/React-19-5B46D6?style=for-the-badge&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-5B46D6?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-5B46D6?style=for-the-badge&logo=tailwindcss&logoColor=white)
 
 ---
 
@@ -85,7 +85,7 @@ npm run build
 
 ## 🌐 Live Demo
 
-- **Live URL:** _Add your deployed Netlify link here after deployment_
+- **Live URL:** [https://product-management-jayam.netlify.app/](https://product-management-jayam.netlify.app/)
 
 ## 📸 Screenshots
 
