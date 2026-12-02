@@ -1,0 +1,68 @@
+export const CATEGORIES = ['Electronics', 'Furniture', 'Accessories', 'Other'];
+
+export const INITIAL_PRODUCTS = [
+  {
+    id: 1,
+    name: 'Laptop',
+    category: 'Electronics',
+    price: 45000,
+    stock: 10,
+    status: 'Active',
+  },
+  {
+    id: 2,
+    name: 'Office Chair',
+    category: 'Furniture',
+    price: 8500,
+    stock: 15,
+    status: 'Active',
+  },
+  {
+    id: 3,
+    name: 'Keyboard',
+    category: 'Accessories',
+    price: 1500,
+    stock: 0,
+    status: 'Inactive',
+  },
+  {
+    id: 4,
+    name: 'Monitor',
+    category: 'Electronics',
+    price: 12000,
+    stock: 5,
+    status: 'Active',
+  },
+  {
+    id: 5,
+    name: 'Desk',
+    category: 'Furniture',
+    price: 18000,
+    stock: 3,
+    status: 'Active',
+  },
+  {
+    id: 6,
+    name: 'Wireless Mouse',
+    category: 'Accessories',
+    price: 950,
+    stock: 25,
+    status: 'Active',
+  },
+  {
+    id: 7,
+    name: 'USB-C Hub',
+    category: 'Accessories',
+    price: 2200,
+    stock: 0,
+    status: 'Inactive',
+  },
+  {
+    id: 8,
+    name: 'Desk Lamp',
+    category: 'Other',
+    price: 1800,
+    stock: 12,
+    status: 'Active',
+  },
+];
