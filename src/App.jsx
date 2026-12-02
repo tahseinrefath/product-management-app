@@ -30,7 +30,19 @@ export default function App() {
   // Modal & dialog state
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'single', product } | { type: 'bulk' }
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  // Scroll state for sticky navbar animation
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Toast feedback
   const [toastMessage, setToastMessage] = useState('');
@@ -44,6 +56,13 @@ export default function App() {
     const timer = setTimeout(() => setToastMessage(''), 3000);
     return () => clearTimeout(timer);
   }, [toastMessage]);
+
+  const hasActiveFilters =
+    searchTerm !== '' ||
+    selectedCategory !== 'All' ||
+    minPrice !== '' ||
+    maxPrice !== '' ||
+    sortOrder !== 'default';
 
   // Filtered & sorted products
   const filteredProducts = useMemo(() => {
@@ -61,10 +80,10 @@ export default function App() {
       ) {
         return false;
       }
-      if (min !== null && !Number.isNaN(min) && product.price < min) {
+      if (min !== null && Number.isFinite(min) && product.price < min) {
         return false;
       }
-      if (max !== null && !Number.isNaN(max) && product.price > max) {
+      if (max !== null && Number.isFinite(max) && product.price > max) {
         return false;
       }
       return true;
@@ -86,6 +105,15 @@ export default function App() {
     sortOrder,
   ]);
 
+  // Keep selectedIds synced with filteredProducts
+  useEffect(() => {
+    const visibleIds = new Set(filteredProducts.map((p) => p.id));
+    setSelectedIds((prev) => {
+      const next = prev.filter((id) => visibleIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [filteredProducts]);
+
   // Pagination calculations
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
 
@@ -100,7 +128,7 @@ export default function App() {
     return filteredProducts.slice(startIndex, startIndex + pageSize);
   }, [filteredProducts, currentPage, pageSize]);
 
-  // Reset page to 1 when filters change
+  // Filter handlers
   const handleSearchChange = (value) => {
     setSearchTerm(value);
     setCurrentPage(1);
@@ -218,19 +246,26 @@ export default function App() {
 
   // Bulk Duplicate / Copy
   const handleBulkDuplicate = () => {
-    const maxId =
-      products.length > 0 ? Math.max(...products.map((p) => p.id)) : 0;
-    const selectedProducts = products.filter((p) => selectedIds.includes(p.id));
+    let nextId =
+      products.length > 0 ? Math.max(...products.map((p) => p.id)) + 1 : 1;
+    let duplicatedCount = 0;
 
-    const duplicates = selectedProducts.map((product, index) => ({
-      ...product,
-      id: maxId + index + 1,
-    }));
+    const updated = [];
+    for (const product of products) {
+      updated.push(product);
+      if (selectedIds.includes(product.id)) {
+        updated.push({
+          ...product,
+          id: nextId++,
+        });
+        duplicatedCount += 1;
+      }
+    }
 
-    setProducts((prev) => [...prev, ...duplicates]);
+    setProducts(updated);
     setSelectedIds([]);
     showToast(
-      `Duplicated ${duplicates.length} product${duplicates.length > 1 ? 's' : ''}.`
+      `Duplicated ${duplicatedCount} product${duplicatedCount > 1 ? 's' : ''}.`
     );
   };
 
@@ -249,19 +284,55 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#050606]">
-      <header className="border-b border-[#050606]/15 bg-[#050606] text-[#F5F3EF]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C8FF00] text-[#050606] shadow-xs">
-              <Boxes className="h-5 w-5" />
+    <div className="relative min-h-screen overflow-x-clip bg-gradient-to-br from-[#C4B5FD] via-[#E5D4F7] to-[#FAD3CC] text-[#18181B]">
+      {/* Soft lavender-to-peach ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="absolute -top-28 -left-20 h-[28rem] w-[28rem] rounded-full bg-[#A78BFA]/35 blur-[130px]" />
+        <div className="absolute top-1/3 -right-24 h-[30rem] w-[30rem] rounded-full bg-[#FCA5A5]/25 blur-[140px]" />
+        <div className="absolute -bottom-32 left-1/3 h-96 w-96 rounded-full bg-white/40 blur-[120px]" />
+      </div>
+
+      <header
+        className={`animate-nav-enter sticky top-0 z-30 transition-all duration-300 ease-out ${
+          isScrolled ? 'px-3 pt-2.5 sm:px-6 lg:px-8' : ''
+        }`}
+      >
+        <div
+          className={`mx-auto flex max-w-7xl items-center justify-between transition-all duration-300 ease-out ${
+            isScrolled
+              ? 'rounded-2xl border border-white/75 bg-white/80 px-4 py-2.5 shadow-[0_12px_36px_rgba(91,70,214,0.12)] ring-1 ring-[#5B46D6]/15 backdrop-blur-2xl sm:px-6'
+              : 'border-b border-white/50 bg-white/45 px-4 py-4 backdrop-blur-xl sm:px-6 lg:px-8'
+          }`}
+        >
+          <div className="group flex items-center gap-3">
+            <div
+              className={`flex items-center justify-center rounded-xl bg-[#5B46D6] text-white shadow-xs transition-all duration-300 group-hover:scale-105 group-hover:rotate-6 ${
+                isScrolled ? 'h-9 w-9' : 'h-10 w-10'
+              }`}
+            >
+              <Boxes
+                className={`transition-all duration-300 ${
+                  isScrolled ? 'h-4 w-4' : 'h-5 w-5'
+                }`}
+              />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-[#F5F3EF]">
+              <h1
+                className={`font-bold tracking-tight text-[#18181B] transition-all duration-300 ${
+                  isScrolled ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
+                }`}
+              >
                 Product Management
               </h1>
-              <p className="text-xs text-[#F5F3EF]/70">
-                Manage inventory, pricing, and product availability
+              <p
+                className={`overflow-hidden text-xs text-[#5B5570] transition-all duration-300 ${
+                  isScrolled ? 'max-h-0 opacity-0' : 'max-h-5 opacity-100'
+                }`}
+              >
+                Inventory, pricing & availability control
               </p>
             </div>
           </div>
@@ -269,15 +340,17 @@ export default function App() {
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#C8FF00] px-4 py-2.5 text-sm font-semibold text-[#050606] shadow-xs transition-opacity hover:opacity-90 focus:ring-2 focus:ring-[#C8FF00]/50 focus:outline-none"
+            className={`inline-flex items-center gap-2 rounded-xl bg-[#5B46D6] font-semibold text-white shadow-[0_6px_18px_rgba(91,70,214,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#4C38C2] hover:shadow-[0_8px_22px_rgba(91,70,214,0.35)] focus:ring-2 focus:ring-[#5B46D6]/40 focus:outline-none ${
+              isScrolled ? 'px-3.5 py-2 text-xs sm:text-sm' : 'px-4 py-2.5 text-sm'
+            }`}
           >
             <Plus className="h-4 w-4" />
-            Add Product
+            <span>Add Product</span>
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="relative z-10 mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         <DashboardSummary products={products} />
 
         <ProductFilters
@@ -292,6 +365,9 @@ export default function App() {
           sortOrder={sortOrder}
           onSortOrderChange={handleSortOrderChange}
           onResetFilters={handleResetFilters}
+          hasActiveFilters={hasActiveFilters}
+          filteredCount={filteredProducts.length}
+          totalCount={products.length}
         />
 
         <BulkActionsBar
@@ -309,16 +385,26 @@ export default function App() {
           onToggleSelectAll={handleToggleSelectAll}
           onEdit={handleOpenEditModal}
           onDelete={handleRequestSingleDelete}
+          hasActiveFilters={hasActiveFilters}
+          onResetFilters={handleResetFilters}
+          onAddProduct={handleOpenAddModal}
+          totalFilteredCount={filteredProducts.length}
+          paginationFooter={
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              pageSize={pageSize}
+              totalItems={filteredProducts.length}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={handlePageSizeChange}
+            />
+          }
         />
 
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          pageSize={pageSize}
-          totalItems={filteredProducts.length}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={handlePageSizeChange}
-        />
+        <div className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-[#5B5570]">
+          <span className="h-2 w-2 rounded-full bg-[#5B46D6]" />
+          <span>Last updated just now</span>
+        </div>
       </main>
 
       <ProductModal

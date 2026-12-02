@@ -2,8 +2,67 @@
 
 @layer base {
   body {
-    background-color: #F5F3EF;
-    color: #050606;
-    @apply antialiased;
+    background-color: #E5DDFF;
+    color: #18181B;
+    @apply antialiased selection:bg-[#5B46D6] selection:text-white;
+  }
+}
+
+@layer utilities {
+  @keyframes navSlideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-nav-enter {
+    animation: navSlideDown 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .glass-kpi {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(255, 255, 255, 0.24) 100%
+    );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      0 8px 32px rgba(91, 70, 214, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow:
+      0 10px 35px rgba(91, 70, 214, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .saas-card {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 20px 50px rgba(91, 70, 214, 0.08);
+  }
+
+  .glass-modal {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(91, 70, 214, 0.14);
+    box-shadow:
+      0 24px 60px rgba(24, 24, 27, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
 }

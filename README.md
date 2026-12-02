@@ -80,3 +80,14 @@ Open **`http://localhost:5173/`** in your browser.
 ```bash
 npm run build
 ```
+
+---
+
+## 🌐 Live Demo
+
+- **Live URL:** _Add your deployed Netlify link here after deployment_
+
+## 📸 Screenshots
+
+_Add screenshots of the dashboard, product modal, filters, and bulk actions here before final submission._
+
